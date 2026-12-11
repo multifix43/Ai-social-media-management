@@ -1,5 +1,4 @@
 
-/* AI Social Media Management */
 * {
   box-sizing: border-box;
 }
@@ -11,56 +10,195 @@ html {
 body {
   margin: 0;
   background: #0b0b0b;
-  color: #ffffff;
+  color: #fff;
   font-family: Arial, sans-serif;
 }
 
-button, input, textarea, select {
-  font: inherit;
+header {
+  background: #171717;
+  padding: 20px;
+  border-bottom: 1px solid #333;
 }
 
-button {
+header h1 {
+  color: #ff3434;
+  font-size: 25px;
+  margin: 0;
+}
+
+header p {
+  color: #aaa;
+  font-size: 13px;
+  margin: 7px 0 0;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 14px;
+  background: #101010;
+  border-bottom: 1px solid #333;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+nav button {
+  background: #222;
+  color: white;
+  border: 1px solid #444;
+  padding: 12px 15px;
   min-height: 44px;
+  border-radius: 7px;
+  cursor: pointer;
 }
 
-.card, .panel {
-  transition: transform .2s ease, border-color .2s ease;
+nav button.active,
+nav button:hover {
+  background: #d92323;
+  border-color: #d92323;
 }
 
-.card:hover, .panel:hover {
-  transform: translateY(-3px);
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 18px;
+}
+
+h2 {
+  margin-bottom: 18px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.card,
+.panel {
+  background: #191919;
+  border: 1px solid #333;
+  border-radius: 10px;
+  padding: 18px;
+  margin-bottom: 15px;
+  transition: border-color .2s ease;
+}
+
+.card:hover,
+.panel:hover {
   border-color: #e52b2b;
 }
 
-input:focus, textarea:focus, select:focus {
+.card h3 {
+  color: #aaa;
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+
+.card strong {
+  font-size: 22px;
+}
+
+.status {
+  color: #ffb347;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+label {
+  display: block;
+  margin: 14px 0 7px;
+  color: #ddd;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 12px;
+  background: #101010;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 6px;
+  font: inherit;
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
   outline: 2px solid #e52b2b;
   border-color: #e52b2b;
 }
 
 .action {
+  background: #e52b2b;
+  color: white;
+  border: 0;
+  padding: 12px 18px;
   min-height: 44px;
+  border-radius: 6px;
+  margin-top: 12px;
+  cursor: pointer;
   font-weight: bold;
 }
 
-nav {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: #101010;
-  border-bottom: 1px solid #333;
+.action:hover {
+  background: #ff4545;
+}
+
+.action:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.small {
+  font-size: 13px;
+  color: #aaa;
+  line-height: 1.7;
+}
+
+footer {
+  text-align: center;
+  color: #777;
+  padding: 25px;
 }
 
 @media (max-width: 600px) {
+  header h1 {
+    font-size: 20px;
+  }
+
+  nav button {
+    flex: 1 1 40%;
+    font-size: 13px;
+  }
+
   main {
     padding: 12px;
   }
 
-  nav button {
-    font-size: 13px;
-    padding: 10px;
-  }
-
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card,
+  .panel {
+    padding: 14px;
   }
 }
