@@ -1,106 +1,154 @@
 
 const API_URL =
-"https://white-feather-a7ai-social-manager-api8c.multifix43.workers.dev";
+  "https://white-feather-a7ai-social-manager-api8c.multifix43.workers.dev";
 
 function showPage(id, btn) {
-  document.querySelectorAll(".page").forEach(page =>
-    page.classList.remove("active")
-  );
-  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
 
-  document.querySelectorAll("nav button").forEach(button =>
-    button.classList.remove("active")
-  );
-  btn.classList.add("active");
+  const selectedPage = document.getElementById(id);
+  if (selectedPage) selectedPage.classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(button => {
+    button.classList.remove("active");
+  });
+
+  if (btn) btn.classList.add("active");
 }
 
 async function askAI(data) {
   const response = await fetch(API_URL, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json"
+    },
     body: JSON.stringify(data)
   });
 
-  const result = await response.json();
+  let result;
+
+  try {
+    result = await response.json();
+  } catch {
+    throw new Error("Server থেকে সঠিক JSON উত্তর আসেনি।");
+  }
 
   if (!response.ok) {
-    throw new Error(result.error || "AI request failed");
+    throw new Error(
+      result.error || result.details || "AI request failed"
+    );
+  }
+
+  if (!result.answer) {
+    throw new Error("AI থেকে কোনো উত্তর পাওয়া যায়নি।");
   }
 
   return result.answer;
 }
 
-async function generateContent() {
-  const topic = document.getElementById("topic").value;
-  const kind = document.getElementById("kind").value;
-  const output = document.getElementById("output");
+async function runAI(data, outputId, button) {
+  const output = document.getElementById(outputId);
 
-  output.value = "AI কনটেন্ট তৈরি করছে...";
+  if (!output) return;
 
-  try {
-    output.value = await askAI({
-      task: "content",
-      topic,
-      kind
-    });
-  } catch (error) {
-    output.value = "সমস্যা হয়েছে: " + error.message;
-  }
-}
+  const originalText = button ? button.textContent : "";
 
-function copyContent() {
-  const output = document.getElementById("output");
-  navigator.clipboard.writeText(output.value)
-    .then(() => alert("কনটেন্ট কপি হয়েছে"))
-    .catch(() => alert("কপি করা যায়নি"));
-}
-
-async function makeSEO() {
-  const topic = document.getElementById("seoTopic").value.trim();
-  const output = document.getElementById("seoResult");
-
-  if (!topic) {
-    alert("বিষয় লিখুন");
-    return;
-  }
-
-  output.value = "AI SEO তৈরি করছে...";
-
-  try {
-    output.value = await askAI({
-      task: "seo",
-      topic
-    });
-  } catch (error) {
-    output.value = "সমস্যা হয়েছে: " + error.message;
-  }
-}
-
-async function replyComment() {
-  const comment = document.getElementById("comment").value.trim();
-  const output = document.getElementById("reply");
-
-  if (!comment) {
-    alert("কমেন্ট লিখুন");
-    return;
+  if (button) {
+    button.disabled = true;
+    button.textContent = "অপেক্ষা করুন...";
   }
 
   output.value = "AI উত্তর তৈরি করছে...";
 
   try {
-    output.value = await askAI({
-      task: "reply",
-      text: comment
-    });
+    output.value = await askAI(data);
   } catch (error) {
     output.value = "সমস্যা হয়েছে: " + error.message;
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
   }
 }
 
-let running = false;
+function generateContent() {
+  const topic = document.getElementById("topic").value;
+  const kind = document.getElementById("kind").value;
+  const button = document.querySelector(
+    "#content button.action"
+  );
 
-function toggleAutomation() {
-  running = !running;
-  document.getElementById("autoStatus").textContent =
-    running ? "Demo Enabled" : "Paused";
+  return runAI({
+    task: "content",
+    topic,
+    kind
+  }, "output", button);
+}
+
+function makeSEO() {
+  const topic = document.getElementById("seoTopic").value.trim();
+
+  if (!topic) {
+    alert("বিষয় লিখুন।");
+    return;
+  }
+
+  const button = document.querySelector(
+    "#seo button.action"
+  );
+
+  return runAI({
+    task: "seo",
+    topic
+  }, "seoResult", button);
+}
+
+function replyComment() {
+  const comment = document.getElementById("comment").value.trim();
+
+  if (!comment) {
+    alert("গ্রাহকের Comment লিখুন।");
+    return;
+  }
+
+  const button = document.querySelector(
+    "#comments button.action"
+  );
+
+  return runAI({
+    task: "reply",
+    text: comment
+  }, "reply", button);
+}
+
+async function copyText(id) {
+  const field = document.getElementById(id);
+
+  if (!field || !field.value.trim()) {
+    alert("কপি করার মতো লেখা নেই।");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(field.value);
+    alert("কপি হয়েছে।");
+  } catch {
+    field.select();
+    const copied = document.execCommand("copy");
+    alert(copied ? "কপি হয়েছে।" : "কপি করা যায়নি।");
+  }
+}
+
+function copyContent() {
+  return copyText("output");
+}
+
+function copySEO() {
+  return copyText("seoResult");
+}
+
+function copyReply() {
+  return copyText("reply");
 }
