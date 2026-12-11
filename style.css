@@ -1,0 +1,66 @@
+
+/* AI Social Media Management */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #0b0b0b;
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+button {
+  min-height: 44px;
+}
+
+.card, .panel {
+  transition: transform .2s ease, border-color .2s ease;
+}
+
+.card:hover, .panel:hover {
+  transform: translateY(-3px);
+  border-color: #e52b2b;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: 2px solid #e52b2b;
+  border-color: #e52b2b;
+}
+
+.action {
+  min-height: 44px;
+  font-weight: bold;
+}
+
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #101010;
+  border-bottom: 1px solid #333;
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 12px;
+  }
+
+  nav button {
+    font-size: 13px;
+    padding: 10px;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
