@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Social Media Management</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#0b0b0b;color:#fff}
+header{background:#171717;padding:18px 22px;border-bottom:1px solid #333}
+header h2{color:#ff3434}
+header p{color:#aaa;font-size:13px;margin-top:5px}
+nav{display:flex;gap:9px;flex-wrap:wrap;padding:15px}
+nav button{background:#222;color:white;border:1px solid #444;padding:12px 15px;border-radius:7px;cursor:pointer}
+nav button.active,nav button:hover{background:#d92323;border-color:#d92323}
+main{padding:15px;max-width:1100px;margin:auto}
+h2{margin-bottom:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px;margin-bottom:22px}
+.card,.panel{background:#191919;border:1px solid #333;border-radius:10px;padding:18px;margin-bottom:15px}
+.card h3{font-size:15px;color:#aaa;margin-bottom:12px}
+.card strong{font-size:25px}
+.status{color:#ffb347;font-size:13px;margin-top:8px}
+label{display:block;margin:13px 0 7px;color:#ddd}
+input,textarea,select{width:100%;padding:12px;background:#101010;color:white;border:1px solid #444;border-radius:6px}
+textarea{min-height:110px;resize:vertical}
+.action{background:#e52b2b;color:white;border:0;padding:12px 18px;border-radius:6px;margin-top:12px;cursor:pointer}
+.action:hover{background:#ff4545}
+.page{display:none}
+.page.active{display:block}
+.small{font-size:13px;color:#aaa;line-height:1.6}
+.item{padding:12px 0;border-bottom:1px solid #333}
+footer{text-align:center;color:#777;padding:25px}
+@media(max-width:500px){header h2{font-size:20px}nav button{flex:1}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>AI Social Media Management</h2>
+<p>YouTube + Facebook | AI Management Dashboard</p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+<button onclick="showPage('youtube',this)">YouTube</button>
+<button onclick="showPage('facebook',this)">Facebook</button>
+<button onclick="showPage('content',this)">AI Content</button>
+<button onclick="showPage('seo',this)">SEO</button>
+<button onclick="showPage('comments',this)">Comments</button>
+<button onclick="showPage('automation',this)">Automation</button>
+</nav>
+
+<main>
+
+<section id="dashboard" class="page active">
+<h2>Dashboard</h2>
+<div class="cards">
+<div class="card"><h3>YouTube</h3><strong>Disconnected</strong><p class="status">API connection required</p></div>
+<div class="card"><h3>Facebook</h3><strong>Disconnected</strong><p class="status">Meta connection required</p></div>
+<div class="card"><h3>AI Content</h3><strong>Ready</strong><p class="status">Demo interface</p></div>
+<div class="card"><h3>Automation</h3><strong>Paused</strong><p class="status">Not connected yet</p></div>
+</div>
+<div class="panel">
+<h3>Business Content Topics</h3>
+<p class="small">AC · Fridge · Washing Machine · Water Purifier · Geyser · Chimney · Microwave · Repair · Installation · Scrap Collection</p>
+</div>
+<div class="panel">
+<h3>System Status</h3>
+<p class="small">এটি প্রাথমিক Dashboard Demo। YouTube ও Facebook API সংযোগ না হওয়া পর্যন্ত কোনো পোস্ট প্রকাশ বা কমেন্টের উত্তর পাঠানো হবে না।</p>
+</div>
+</section>
+
+<section id="youtube" class="page">
+<h2>YouTube Management</h2>
+<div class="panel">
+<h3>YouTube Account</h3>
+<p class="status">Disconnected</p>
+<p class="small">Official Google OAuth এবং YouTube API সংযোগ করতে হবে।</p>
+<button class="action" onclick="alert('YouTube API setup পরবর্তী ধাপে হবে।')">Connect YouTube</button>
+</div>
+</section>
+
+<section id="facebook" class="page">
+<h2>Facebook Management</h2>
+<div class="panel">
+<h3>Facebook Page</h3>
+<p class="status">Disconnected</p>
+<p class="small">Official Meta Page API ও প্রয়োজনীয় permission লাগবে।</p>
+<button class="action" onclick="alert('Meta API setup পরবর্তী ধাপে হবে।')">Connect Facebook</button>
+</div>
+</section>
+
+<section id="content" class="page">
+<h2>AI Content Studio</h2>
+<div class="panel">
+<label>বিষয় নির্বাচন করো</label>
+<select id="topic">
+<option>AC Service</option>
+<option>Fridge Repair</option>
+<option>Washing Machine Repair</option>
+<option>Water Purifier Service</option>
+<option>Geyser Service</option>
+<option>Chimney Repair</option>
+<option>Microwave Repair</option>
+<option>Scrap Collection</option>
+</select>
+<label>কনটেন্টের ধরন</label>
+<select id="kind">
+<option>ভিডিও স্ক্রিপ্ট</option>
+<option>Facebook Post</option>
+<option>YouTube Title ও Description</option>
+<option>Short Video Caption</option>
+</select>
+<button class="action" onclick="generateContent()">কনটেন্ট তৈরি করো</button>
+<label>তৈরি করা কনটেন্ট</label>
+<textarea id="output" placeholder="এখানে কনটেন্ট দেখা যাবে..."></textarea>
+<button class="action" onclick="copyContent()">Copy Content</button>
+<p class="small">এটি আপাতত নমুনা কনটেন্ট জেনারেটর। প্রকৃত AI API পরবর্তী ধাপে যুক্ত হবে।</p>
+</div>
+</section>
+
+<section id="seo" class="page">
+<h2>SEO Management</h2>
+<div class="panel">
+<label>ভিডিও বা পোস্টের বিষয়</label>
+<input id="seoTopic" placeholder="যেমন AC Service in Basirhat">
+<button class="action" onclick="makeSEO()">SEO তৈরি করো</button>
+<label>SEO Result</label>
+<textarea id="seoResult" placeholder="SEO title, description, tags এখানে আসবে"></textarea>
+<p class="small">এটি নমুনা SEO টুল। প্রকৃত keyword research ও performance tracking API পরে যুক্ত হবে।</p>
+</div>
+</section>
+
+<section id="comments" class="page">
+<h2>AI Comment Manager</h2>
+<div class="panel">
+<label>গ্রাহকের কমেন্ট</label>
+<textarea id="comment" placeholder="গ্রাহকের কমেন্ট এখানে বসাও"></textarea>
+<button class="action" onclick="replyComment()">উত্তর তৈরি করো</button>
+<label>প্রস্তাবিত উত্তর</label>
+<textarea id="reply" placeholder="উত্তর এখানে আসবে"></textarea>
+<p class="small">এটি Demo। অভিযোগ, বুকিং ও অনিশ্চিত প্রশ্ন মানুষের যাচাই ছাড়া পাঠানো হবে না।</p>
+</div>
+</section>
+
+<section id="automation" class="page">
+<h2>Automation Control</h2>
+<div class="panel">
+<h3>Automation Status</h3>
+<p id="autoStatus" class="status">Paused</p>
+<button class="action" onclick="toggleAutomation()">Start / Pause</button>
+<p class="small">API সংযোগ, অনুমতি ও নিরাপত্তা সেটআপ সম্পন্ন না হওয়া পর্যন্ত বাস্তব পোস্ট বা রিপ্লাই অটোমেশন চালু হবে না।</p>
+</div>
+<div class="panel">
+<h3>Weekly Report</h3>
+<p class="small">YouTube ও Facebook-এর সংযোগ হলে সাপ্তাহিক রিপোর্ট এখানে দেখানো হবে।</p>
+</div>
+</section>
+
+</main>
+
+<footer>AI Social Media Management © 2026</footer>
+
+<script>
+function showPage(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+function generateContent(){
+let topic=document.getElementById('topic').value;
+let kind=document.getElementById('kind').value;
+document.getElementById('output').value=
+kind+" - "+topic+"\n\nআপনার "+topic+" সমস্যার জন্য আমাদের সঙ্গে যোগাযোগ করুন। অভিজ্ঞ টেকনিশিয়ানের মাধ্যমে পরিষেবা সম্পর্কে বিস্তারিত জানতে আজই যোগাযোগ করুন।\n\n#"+topic.replaceAll(' ','')+" #HomeService #Repair";
+}
+function copyContent(){
+let v=document.getElementById('output');
+v.select();
+document.execCommand('copy');
+alert('কপি হয়েছে');
+}
+function makeSEO(){
+let t=document.getElementById('seoTopic').value.trim();
+if(!t){alert('বিষয় লিখুন');return}
+document.getElementById('seoResult').value=
+"Title: "+t+" | Service & Repair\n\nDescription: "+t+" সম্পর্কে পরিষেবা ও যোগাযোগের তথ্য জানুন।\n\nTags: "+t+", home appliance repair, appliance service";
+}
+function replyComment(){
+let c=document.getElementById('comment').value.trim();
+if(!c){alert('কমেন্ট লিখুন');return}
+document.getElementById('reply').value=
+"ধন্যবাদ আপনার মন্তব্যের জন্য। আপনার বিষয়টি বিস্তারিত জানতে আমাদের সঙ্গে যোগাযোগ করুন।";
+}
+let running=false;
+function toggleAutomation(){
+running=!running;
+document.getElementById('autoStatus').textContent=running?'Demo Enabled':'Paused';
+}
+</script>
+</body>
+</html>
