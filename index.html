@@ -34,6 +34,10 @@ textarea{min-height:110px;resize:vertical}
 footer{text-align:center;color:#777;padding:25px}
 @media(max-width:500px){header h2{font-size:20px}nav button{flex:1}}
 </style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#e52b2b">
+
 </head>
 <body>
 
@@ -201,5 +205,18 @@ document.getElementById('autoStatus').textContent=running?'Demo Enabled':'Paused
 }
 </script>
 <script src="app.js"></script>
+
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("App is ready"))
+      .catch(error => console.log("Service Worker Error:", error));
+  });
+}
+</script>
+
+
 </body>
 </html>
