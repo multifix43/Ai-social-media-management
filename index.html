@@ -21,6 +21,9 @@
   <button onclick="showPage('youtube',this)">YouTube</button>
   <button onclick="showPage('facebook',this)">Facebook</button>
   <button onclick="showPage('content',this)">AI Content</button>
+
+<button onclick="showPage('shorts',this)">Shorts Studio</button>
+
   <button onclick="showPage('seo',this)">SEO</button>
   <button onclick="showPage('comments',this)">Comments</button>
   <button onclick="showPage('automation',this)">Automation</button>
@@ -147,6 +150,76 @@
   </div>
 </section>
 
+<section id="shorts" class="page">
+  <h2>AI Shorts Studio</h2>
+
+  <div class="panel">
+    <h3>১. পণ্য নির্বাচন করুন</h3>
+
+    <label for="shortsTopic">পণ্যের নাম</label>
+    <select id="shortsTopic">
+      <option>AC</option>
+      <option>Fridge</option>
+      <option>Washing Machine</option>
+      <option>Water Purifier</option>
+      <option>Chimney</option>
+      <option>Microwave Oven</option>
+      <option>Geyser</option>
+    </select>
+
+    <h3>২. AI স্ক্রিপ্ট তৈরি করুন</h3>
+
+    <button class="action"
+      id="makeShortsScriptBtn"
+      onclick="makeShortsScript()">
+      AI দিয়ে বাংলা স্ক্রিপ্ট তৈরি
+    </button>
+
+    <label for="shortsScript">বাংলা Shorts Script</label>
+    <textarea id="shortsScript"
+      placeholder="AI তৈরি করা স্ক্রিপ্ট এখানে আসবে..."
+      rows="8"></textarea>
+
+    <button class="action" onclick="speakShortsScript()">
+      বাংলা ভয়েস শুনুন
+    </button>
+
+    <button class="action" onclick="stopShortsVoice()">
+      ভয়েস বন্ধ করুন
+    </button>
+  </div>
+
+  <div class="panel">
+    <h3>৩. পণ্যের ছবি যোগ করুন</h3>
+
+    <label for="shortsImages">ছবি নির্বাচন করুন (সর্বোচ্চ ৬টি)</label>
+    <input
+      type="file"
+      id="shortsImages"
+      accept="image/*"
+      multiple
+      onchange="loadShortsImages(event)">
+
+    <div id="shortsImagePreview"></div>
+  </div>
+
+  <div class="panel">
+    <h3>৪. ভিডিও তৈরি করুন</h3>
+
+    <button class="action" onclick="createShortsVideo()">
+      Shorts Video তৈরি করুন
+    </button>
+
+    <p id="shortsVideoStatus" class="small">
+      ভিডিও তৈরির জন্য প্রস্তুত।
+    </p>
+
+    <div id="shortsDownload"></div>
+  </div>
+</section>
+
+
+
 <section id="seo" class="page">
   <h2>SEO Management</h2>
   <div class="panel">
@@ -219,6 +292,8 @@
 <footer>
   AI Social Media Management © 2026
 </footer>
+
+<script src="./shorts.js?v=1" defer></script>
 
 <script src="./app.js?v=3" defer></script>
 
