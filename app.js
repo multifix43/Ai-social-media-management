@@ -1,7 +1,25 @@
 
 const API_URL =
-  
-"https://white-feather-a7ai-social-manager-api8c.multifix43.workers.dev";
+  "https://white-feather-a7ai-social-manager-api8c.multifix43.workers.dev";
+
+const BUSINESS_SETTINGS_KEY = "multifix_business_settings_v1";
+
+const BUSINESS_FIELDS = [
+  "businessName",
+  "businessPhone",
+  "businessAddress",
+  "businessArea",
+  "priceAC",
+  "priceFridge",
+  "priceWashing",
+  "pricePurifier",
+  "priceGeyser",
+  "priceChimney",
+  "priceMicrowave",
+  "priceInstallation",
+  "priceScrap"
+];
+
 function showPage(id, btn) {
   document.querySelectorAll(".page").forEach(page => {
     page.classList.remove("active");
@@ -17,6 +35,74 @@ function showPage(id, btn) {
   if (btn) btn.classList.add("active");
 
   if (id === "youtube") checkYouTubeStatus();
+  if (id === "settings") loadBusinessSettings();
+}
+
+function getBusinessSettings() {
+  const values = {};
+
+  BUSINESS_FIELDS.forEach(id => {
+    const field = document.getElementById(id);
+    values[id] = field ? field.value.trim() : "";
+  });
+
+  return values;
+}
+
+function saveBusinessSettings() {
+  const settings = getBusinessSettings();
+
+  try {
+    localStorage.setItem(
+      BUSINESS_SETTINGS_KEY,
+      JSON.stringify(settings)
+    );
+
+    const status = document.getElementById("settingsStatus");
+    if (status) {
+      status.textContent = "Settings সফলভাবে Save হয়েছে।";
+    }
+
+    alert("Business Settings Saved Successfully!");
+  } catch (error) {
+    alert("Settings Save করা যায়নি: " + error.message);
+  }
+}
+
+function loadBusinessSettings() {
+  let saved = {};
+
+  try {
+    saved = JSON.parse(
+      localStorage.getItem(BUSINESS_SETTINGS_KEY) || "{}"
+    );
+  } catch (error) {
+    saved = {};
+  }
+
+  const defaults = {
+    businessName: "MultiFix",
+    businessPhone: "8653728937",
+    businessAddress: "",
+    businessArea: "Basirhat and nearby areas"
+  };
+
+  BUSINESS_FIELDS.forEach(id => {
+    const field = document.getElementById(id);
+    if (!field) return;
+
+    if (Object.prototype.hasOwnProperty.call(saved, id)) {
+      field.value = saved[id] || "";
+    } else {
+      field.value = defaults[id] || "";
+    }
+  });
+
+  const status = document.getElementById("settingsStatus");
+  if (status) {
+    status.textContent =
+      "তথ্য লোড হয়েছে। পরিবর্তন করে Save Settings চাপুন।";
+  }
 }
 
 async function checkYouTubeStatus() {
@@ -41,13 +127,16 @@ async function checkYouTubeStatus() {
 
     if (data.connected) {
       if (status) status.textContent = "Connected";
-      if (message) message.textContent =
-        "আপনার YouTube Account সফলভাবে Connected আছে।";
+      if (message) {
+        message.textContent =
+          "আপনার YouTube Account সফলভাবে Connected আছে।";
+      }
       if (dashboardStatus) dashboardStatus.textContent = "Connected";
     } else {
       if (status) status.textContent = "Disconnected";
-      if (message) message.textContent =
-        "YouTube Account Connect করুন।";
+      if (message) {
+        message.textContent = "YouTube Account Connect করুন।";
+      }
       if (dashboardStatus) dashboardStatus.textContent = "Disconnected";
     }
   } catch (error) {
@@ -124,7 +213,8 @@ function generateContent() {
   return runAI({
     task: "content",
     topic,
-    kind
+    kind,
+    business: getBusinessSettings()
   }, "output", button);
 }
 
@@ -140,7 +230,8 @@ function makeSEO() {
 
   return runAI({
     task: "seo",
-    topic
+    topic,
+    business: getBusinessSettings()
   }, "seoResult", button);
 }
 
@@ -191,5 +282,6 @@ function copyReply() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  loadBusinessSettings();
   checkYouTubeStatus();
 });
