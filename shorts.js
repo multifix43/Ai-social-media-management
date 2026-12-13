@@ -3,6 +3,7 @@ const SHORTS_API =
   "https://white-feather-a7ai-social-manager-api8c.multifix43.workers.dev";
 
 let shortsImages = [];
+let shortsVideoUrl = null;
 
 function loadShortsImages(event) {
   shortsImages.forEach(url => URL.revokeObjectURL(url));
@@ -45,14 +46,20 @@ async function makeShortsScript() {
       body: JSON.stringify({
         task: "content",
         topic: topic + " installation service repair",
-        kind: "YouTube Shorts-এর 30-45 সেকেন্ডের বাংলা ভিডিও স্ক্রিপ্ট। আকর্ষণীয় শুরু, উপকারী তথ্য এবং শেষে যোগাযোগের আহ্বান লিখুন।"
+        kind:
+          "YouTube Shorts-এর জন্য 30 থেকে 40 সেকেন্ডের সম্পূর্ণ বাংলা ভিডিও স্ক্রিপ্ট। " +
+          "প্রথমে আকর্ষণীয় Hook, তারপর সমস্যার কথা, Installation, Service ও Repair-এর উপকারিতা, " +
+          "শেষে যোগাযোগের আহ্বান লিখবে। " +
+          "শুধু ভিডিওতে বলার মতো আসল স্ক্রিপ্ট লিখবে, কোনো ভূমিকা বা ব্যাখ্যা নয়। " +
+          "প্রতিটি ছোট বাক্য আলাদা লাইনে লিখবে। " +
+          "কোনো অজানা দাম, ফোন নম্বর বা ঠিকানা বানাবে না।"
       })
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "AI request failed");
+      throw new Error(data.error || data.details || "AI request failed");
     }
 
     output.value = data.answer || "স্ক্রিপ্ট পাওয়া যায়নি।";
@@ -82,7 +89,8 @@ function speakShortsScript() {
 
   const voice = new SpeechSynthesisUtterance(text);
   voice.lang = "bn-IN";
-  voice.rate = 0.92;
+  voice.rate = 0.90;
+  voice.pitch = 1;
 
   const voices = speechSynthesis.getVoices();
   const bengaliVoice = voices.find(v =>
@@ -100,28 +108,43 @@ function stopShortsVoice() {
   }
 }
 
-function drawShortsText(ctx, text, x, y, maxWidth) {
+function splitIntoScenes(script) {
+  let sentences = script
+    .replace(/\r/g, "")
+    .split(/\n+|(?<=[।!?])\s*/)
+    .map(s => s.trim())
+    .filter(Boolean);
+
+  if (sentences.length <= 1) {
+    const words = script.split(/\s+/);
+    sentences = [];
+
+    for (let i = 0; i < words.length; i += 9) {
+      sentences.push(words.slice(i, i + 9).join(" "));
+    }
+  }
+
+  return sentences.slice(0, 8);
+}
+
+function wrapCanvasText(ctx, text, maxWidth) {
   const words = text.split(/\s+/);
+  const lines = [];
   let line = "";
-  let lineNumber = 0;
 
   for (const word of words) {
     const test = line ? line + " " + word : word;
 
     if (ctx.measureText(test).width > maxWidth && line) {
-      ctx.fillText(line, x, y + lineNumber * 48);
+      lines.push(line);
       line = word;
-      lineNumber++;
     } else {
       line = test;
     }
-
-    if (lineNumber >= 4) break;
   }
 
-  if (line && lineNumber <= 4) {
-    ctx.fillText(line, x, y + lineNumber * 48);
-  }
+  if (line) lines.push(line);
+  return lines;
 }
 
 async function createShortsVideo() {
@@ -149,6 +172,11 @@ async function createShortsVideo() {
   status.textContent = "ছবি প্রস্তুত হচ্ছে...";
   download.innerHTML = "";
 
+  if (shortsVideoUrl) {
+    URL.revokeObjectURL(shortsVideoUrl);
+    shortsVideoUrl = null;
+  }
+
   const images = await Promise.all(
     shortsImages.map(src => new Promise(resolve => {
       const img = new Image();
@@ -165,7 +193,9 @@ async function createShortsVideo() {
     return;
   }
 
+  const scenes = splitIntoScenes(script);
   const canvas = document.createElement("canvas");
+
   canvas.width = 720;
   canvas.height = 1280;
 
@@ -184,13 +214,105 @@ async function createShortsVideo() {
   );
 
   const chunks = [];
+  const sceneDuration = 4000;
+  const totalDuration = scenes.length * sceneDuration;
+  let animationFrame;
+
+  function drawFrame(elapsed) {
+    const sceneIndex = Math.min(
+      Math.floor(elapsed / sceneDuration),
+      scenes.length - 1
+    );
+
+    const sceneProgress =
+      (elapsed % sceneDuration) / sceneDuration;
+
+    const img = validImages[sceneIndex % validImages.length];
+
+    ctx.fillStyle = "#090909";
+    ctx.fillRect(0, 0, 720, 1280);
+
+    // Slow zoom animation
+    const baseScale = Math.max(
+      720 / img.width,
+      760 / img.height
+    );
+
+    const zoom = 1 + sceneProgress * 0.07;
+    const width = img.width * baseScale * zoom;
+    const height = img.height * baseScale * zoom;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, 720, 800);
+    ctx.clip();
+
+    ctx.drawImage(
+      img,
+      (720 - width) / 2,
+      30 + (760 - height) / 2,
+      width,
+      height
+    );
+
+    ctx.restore();
+
+    // Caption panel
+    ctx.fillStyle = "#111111";
+    ctx.fillRect(0, 800, 720, 480);
+
+    ctx.fillStyle = "#ff3434";
+    ctx.font = 'bold 42px "Noto Sans Bengali", "Nirmala UI", sans-serif';
+    ctx.fillText("MULTIFIX", 42, 865);
+
+    ctx.fillStyle = "#ff4545";
+    ctx.fillRect(42, 890, 120, 5);
+
+    // Bengali scene caption
+    ctx.fillStyle = "#ffffff";
+    ctx.font = 'bold 34px "Noto Sans Bengali", "Nirmala UI", sans-serif';
+    ctx.textAlign = "left";
+
+    const lines = wrapCanvasText(ctx, scenes[sceneIndex], 630);
+    const visibleLines = lines.slice(0, 5);
+
+    visibleLines.forEach((line, index) => {
+      ctx.fillText(line, 42, 960 + index * 52);
+    });
+
+    // Scene progress bar
+    ctx.fillStyle = "#444444";
+    ctx.fillRect(42, 1170, 636, 7);
+
+    ctx.fillStyle = "#ff3434";
+    ctx.fillRect(
+      42,
+      1170,
+      636 * ((sceneIndex + sceneProgress) / scenes.length),
+      7
+    );
+
+    ctx.fillStyle = "#dddddd";
+    ctx.font = '24px "Noto Sans Bengali", "Nirmala UI", sans-serif';
+    ctx.fillText(
+      "Installation • Service • Repair",
+      42,
+      1220
+    );
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = '24px "Noto Sans Bengali", "Nirmala UI", sans-serif';
+    ctx.fillText("যোগাযোগ করুন", 42, 1260);
+  }
 
   recorder.ondataavailable = event => {
     if (event.data.size) chunks.push(event.data);
   };
 
   recorder.onerror = () => {
+    cancelAnimationFrame(animationFrame);
     status.textContent = "ভিডিও তৈরিতে সমস্যা হয়েছে।";
+    stream.getTracks().forEach(track => track.stop());
   };
 
   recorder.onstop = () => {
@@ -198,95 +320,50 @@ async function createShortsVideo() {
       type: recorder.mimeType || "video/webm"
     });
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
+    shortsVideoUrl = URL.createObjectURL(blob);
 
-    link.href = url;
+    const video = document.createElement("video");
+    video.src = shortsVideoUrl;
+    video.controls = true;
+    video.playsInline = true;
+    video.style.cssText =
+      "width:100%;max-width:320px;border-radius:12px;margin-top:12px";
+
+    const link = document.createElement("a");
+    link.href = shortsVideoUrl;
     link.download = "multifix-shorts.webm";
     link.textContent = "ভিডিও ডাউনলোড করুন";
     link.className = "action";
+    link.style.display = "inline-block";
 
+    download.appendChild(video);
+    download.appendChild(document.createElement("br"));
     download.appendChild(link);
+
     status.textContent = "ভিডিও তৈরি হয়েছে।";
 
     stream.getTracks().forEach(track => track.stop());
   };
 
-  const lines = script
-    .split(/\n+/)
-    .map(line => line.trim())
-    .filter(Boolean);
+  status.textContent = "অ্যানিমেশনসহ ভিডিও তৈরি হচ্ছে...";
 
-  let frame = 0;
-
-  function drawFrame() {
-    const img = validImages[frame % validImages.length];
-
-    ctx.fillStyle = "#090909";
-    ctx.fillRect(0, 0, 720, 1280);
-
-    const scale = Math.max(
-      720 / img.width,
-      760 / img.height
-    );
-
-    const width = img.width * scale;
-    const height = img.height * scale;
-
-    ctx.drawImage(
-      img,
-      (720 - width) / 2,
-      40 + (760 - height) / 2,
-      width,
-      height
-    );
-
-    ctx.fillStyle = "rgba(0,0,0,0.82)";
-    ctx.fillRect(0, 820, 720, 460);
-
-    ctx.fillStyle = "#ff3333";
-    ctx.font = "bold 38px sans-serif";
-    ctx.fillText("MULTIFIX", 42, 885);
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 32px sans-serif";
-
-    drawShortsText(
-      ctx,
-      lines[frame % Math.max(lines.length, 1)] || topic,
-      42,
-      960,
-      630
-    );
-
-    ctx.fillStyle = "#ffd1d1";
-    ctx.font = "26px sans-serif";
-    ctx.fillText(
-      "Installation • Service • Repair",
-      42,
-      1195
-    );
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "24px sans-serif";
-    ctx.fillText("যোগাযোগ করুন", 42, 1240);
-
-    frame++;
-  }
-
-  status.textContent = "ভিডিও তৈরি হচ্ছে। পেজ বন্ধ করবেন না।";
-
-  drawFrame();
   recorder.start();
 
-  const duration = Math.max(12000, validImages.length * 3000);
-  const interval = setInterval(drawFrame, 3000);
+  const startTime = performance.now();
 
-  setTimeout(() => {
-    clearInterval(interval);
+  function animate(now) {
+    const elapsed = now - startTime;
 
-    if (recorder.state === "recording") {
+    if (elapsed >= totalDuration) {
+      drawFrame(totalDuration - 1);
       recorder.stop();
+      return;
     }
-  }, duration);
+
+    drawFrame(elapsed);
+    animationFrame = requestAnimationFrame(animate);
+  }
+
+  drawFrame(0);
+  animationFrame = requestAnimationFrame(animate);
 }
