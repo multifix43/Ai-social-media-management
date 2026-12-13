@@ -9,8 +9,10 @@ import glob
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from PIL import Image, ImageDraw, ImageFont
+
+# Cloudflare Worker URL
 API = "https://white-feather-a7ai-social-manager-api8c.multifix43.workers.dev"
-API = 
+
 ORIGIN = "https://multifix43.github.io"
 USER_AGENT = "MultiFixDailyShorts/1.0 (+https://multifix43.github.io/)"
 PHONE = "8653728937"
@@ -463,7 +465,7 @@ def main():
     )[:100]
 
     description = (
-        f"{topic} নিয়ে MultiFix-এর পরিষেবা।\n"
+        f"{topic} নিয়ে MultiFix-এর পরিষেবা.\n"
         f"WhatsApp: {PHONE}\n"
         "Service Area: Basirhat and nearby areas\n\n"
         + seo.get("answer", "")[:3500]
