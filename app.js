@@ -1,6 +1,6 @@
 
 const API_URL =
-  "https://white-feather-a7ai-social-manager-api8c.multifix43.workers.dev";
+  "https://white-feather-a7ai-social-manager-api8c.workers.dev";
 
 function showPage(id, btn) {
   document.querySelectorAll(".page").forEach(page => {
@@ -15,6 +15,50 @@ function showPage(id, btn) {
   });
 
   if (btn) btn.classList.add("active");
+
+  if (id === "youtube") checkYouTubeStatus();
+}
+
+async function checkYouTubeStatus() {
+  const status = document.getElementById("youtubeStatus");
+  const message = document.getElementById("youtubeMessage");
+  const dashboardStatus = document.getElementById("ytDashboardStatus");
+
+  if (status) status.textContent = "Checking...";
+  if (dashboardStatus) dashboardStatus.textContent = "Checking...";
+
+  try {
+    const response = await fetch(API_URL + "/youtube/status", {
+      method: "GET",
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Status API Error: " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (data.connected) {
+      if (status) status.textContent = "Connected";
+      if (message) message.textContent =
+        "আপনার YouTube Account সফলভাবে Connected আছে।";
+      if (dashboardStatus) dashboardStatus.textContent = "Connected";
+    } else {
+      if (status) status.textContent = "Disconnected";
+      if (message) message.textContent =
+        "YouTube Account Connect করুন।";
+      if (dashboardStatus) dashboardStatus.textContent = "Disconnected";
+    }
+  } catch (error) {
+    if (status) status.textContent = "Connection Check Failed";
+    if (message) message.textContent = error.message;
+    if (dashboardStatus) dashboardStatus.textContent = "Check Failed";
+  }
+}
+
+function connectYouTube() {
+  window.location.href = API_URL + "/auth/google";
 }
 
 async function askAI(data) {
@@ -49,7 +93,6 @@ async function askAI(data) {
 
 async function runAI(data, outputId, button) {
   const output = document.getElementById(outputId);
-
   if (!output) return;
 
   const originalText = button ? button.textContent : "";
@@ -76,9 +119,7 @@ async function runAI(data, outputId, button) {
 function generateContent() {
   const topic = document.getElementById("topic").value;
   const kind = document.getElementById("kind").value;
-  const button = document.querySelector(
-    "#content button.action"
-  );
+  const button = document.querySelector("#content button.action");
 
   return runAI({
     task: "content",
@@ -95,9 +136,7 @@ function makeSEO() {
     return;
   }
 
-  const button = document.querySelector(
-    "#seo button.action"
-  );
+  const button = document.querySelector("#seo button.action");
 
   return runAI({
     task: "seo",
@@ -113,9 +152,7 @@ function replyComment() {
     return;
   }
 
-  const button = document.querySelector(
-    "#comments button.action"
-  );
+  const button = document.querySelector("#comments button.action");
 
   return runAI({
     task: "reply",
@@ -152,3 +189,7 @@ function copySEO() {
 function copyReply() {
   return copyText("reply");
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  checkYouTubeStatus();
+});
