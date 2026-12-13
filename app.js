@@ -1,7 +1,7 @@
 
 const API_URL =
-  "https://white-feather-a7ai-social-manager-api8c.workers.dev";
-
+  
+"https://white-feather-a7ai-social-manager-api8c.multifix43.workers.dev";
 function showPage(id, btn) {
   document.querySelectorAll(".page").forEach(page => {
     page.classList.remove("active");
