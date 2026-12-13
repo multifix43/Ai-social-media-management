@@ -24,6 +24,8 @@
 
 <button onclick="showPage('shorts',this)">Shorts Studio</button>
 
+<button onclick="showPage('settings',this)">Admin Settings</button>
+
   <button onclick="showPage('seo',this)">SEO</button>
   <button onclick="showPage('comments',this)">Comments</button>
   <button onclick="showPage('automation',this)">Automation</button>
@@ -265,8 +267,76 @@
   </div>
 </section>
 
+
+
+<section id="settings" class="page">
+  <h2>Admin Settings</h2>
+
+  <div class="panel">
+    <h3>Business Information</h3>
+
+    <label>Business Name</label>
+    <input id="businessName" placeholder="MultiFix">
+
+    <label>WhatsApp Number</label>
+    <input id="businessPhone" placeholder="8653728937">
+
+    <label>Service Center Address</label>
+    <textarea id="businessAddress" placeholder="ঠিকানা পরে লিখবেন"></textarea>
+
+    <label>Service Area</label>
+    <input id="businessArea" placeholder="Basirhat and nearby areas">
+  </div>
+
+  <div class="panel">
+    <h3>Service Prices (₹)</h3>
+
+    <label>AC Service jet pump service</label>
+    <input id="priceAC" placeholder="দাম লিখুন">
+
+<label>AC Repair</label>
+    <input id="priceAC" placeholder="দাম লিখুন">
+
+<label>AC Fom Service </label>
+    <input id="priceAC" placeholder="দাম লিখুন">
+
+    <label>Fridge Repair</label>
+    <input id="priceFridge" placeholder="দাম লিখুন">
+
+    <label>Washing Machine service</label>
+    <input id="priceWashing" placeholder="দাম লিখুন">
+
+    <label>Water Purifier service</label>
+    <input id="pricePurifier" placeholder="দাম লিখুন">
+
+    <label>Geyser service</label>
+    <input id="priceGeyser" placeholder="দাম লিখুন">
+
+    <label>Chimney service</label>
+    <input id="priceChimney" placeholder="দাম লিখুন">
+
+    <label>Microwave Oven repair</label>
+    <input id="priceMicrowave" placeholder="দাম লিখুন">
+
+    <label>Installation </label>
+    <input id="priceInstallation" placeholder="দাম লিখুন">
+
+    <label>Scrap Collection</label>
+    <input id="priceScrap" placeholder="দাম লিখুন">
+
+    <button class="action" onclick="saveBusinessSettings()">
+      Save Settings
+    </button>
+
+    <p id="settingsStatus" class="small"></p>
+  </div>
+</section>
+
+
+
 <section id="automation" class="page">
   <h2>Automation Control</h2>
+
 
   <div class="panel">
     <h3>Automation Status</h3>
