@@ -34,8 +34,10 @@
   <div class="cards">
     <div class="card">
       <h3>YouTube</h3>
-      <strong>Disconnected</strong>
-      <p class="status">Official API connection required</p>
+
+      <strong id="ytDashboardStatus">Checking...</strong>
+<p class="status">YouTube Account Status</p>
+
     </div>
     <div class="card">
       <h3>Facebook</h3>
@@ -72,16 +74,30 @@
   </div>
 </section>
 
+
 <section id="youtube" class="page">
   <h2>YouTube Management</h2>
+
   <div class="panel">
     <h3>YouTube Account</h3>
-    <p class="status">Disconnected</p>
-    <p class="small">
-      YouTube Data API এবং Google OAuth সংযোগ এখনো করা হয়নি।
+
+    <p class="status" id="youtubeStatus">Checking...</p>
+
+    <p class="small" id="youtubeMessage">
+      YouTube connection status পরীক্ষা হচ্ছে।
     </p>
+
+    <button class="action" id="youtubeConnectBtn"
+      onclick="connectYouTube()">
+      Connect YouTube
+    </button>
+
+    <button class="action" onclick="checkYouTubeStatus()">
+      Refresh Status
+    </button>
   </div>
 </section>
+
 
 <section id="facebook" class="page">
   <h2>Facebook Management</h2>
